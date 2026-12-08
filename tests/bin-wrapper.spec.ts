@@ -1,4 +1,5 @@
 import assert from "assert";
+import axios from "axios";
 import { promises as fsP, readdirSync } from "fs";
 import { sync as isexeSync } from "isexe";
 import nock from "nock";
@@ -33,6 +34,8 @@ async function cleanTempDir(dir: string): Promise<boolean> {
 }
 
 beforeEach(function () {
+  axios.defaults.adapter = "http";
+
   nock("http://foo.com")
     .get("/gifsicle.tar.gz")
     .replyWithFile(200, fixture(`gifsicle-${process.platform}.tar.gz`))
@@ -42,6 +45,14 @@ beforeEach(function () {
     .replyWithFile(200, fixture("gifsicle-win32.tar.gz"))
     .get("/bin-wrapper.spec.ts")
     .replyWithFile(200, __filename);
+});
+
+afterEach(function () {
+  nock.cleanAll();
+});
+
+after(function () {
+  nock.restore();
 });
 
 it("expose a constructor", () => {

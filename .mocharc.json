@@ -1,5 +1,6 @@
 {
 	"extension": ["ts"],
 	"spec": "tests/**/*.spec.ts",
-	"node-option": ["import=tsx"]
+	"node-option": ["import=tsx", "import=nock"],
+	"timeout": 5000
 }
