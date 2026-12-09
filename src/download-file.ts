@@ -56,21 +56,24 @@ class FileDownloader extends Transform {
 
     this._isTarFile = await isTarFile(chunk);
     if (this._isTarFile) {
-      const outputStream = extract({
-        cwd: this.outputDir,
-        strip: this.extractOpts.strip,
-        onentry: (entry) => {
-          this.downloadedFiles.push(joinPath(this.outputDir, entry.path));
-        },
-      });
-      this.pipe(outputStream);
-
-      outputStream.on("error", (err: Error) => {
-        this.callback(err, []);
-      });
-      outputStream.on("close", () => {
-        this.callback(null, this.downloadedFiles);
-      });
+      try {
+        extract({
+          input: this,
+          strip: this.extractOpts.strip,
+          cwd: this.outputDir,
+          onEntry: (entry) => {
+            this.downloadedFiles.push(joinPath(this.outputDir, entry.path));
+          },
+        })
+          .then(() => {
+            this.callback(null, this.downloadedFiles);
+          })
+          .catch((err) => {
+            this.callback(err as Error, []);
+          });
+      } catch (err) {
+        this.callback(err as Error, []);
+      }
     } else {
       const outputStream = fs.createWriteStream(this.outputFilepath);
       this.downloadedFiles.push(this.outputFilepath);
